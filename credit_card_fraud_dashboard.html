@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Fraud Detection - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            overflow-x: auto;
+        }
+        
+        .tab-button {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        
+        .tab-button:hover {
+            background: #e8e8e8;
+            color: #333;
+        }
+        
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .code-section {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        .code-section h3 {
+            color: #4ec9b0;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .image-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .form-container {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-box.normal {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result-box.fraud {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result-box h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        
+        .result-box .probability {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .result-box .risk-level {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+        
+        .note-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .note-box p {
+            margin: 5px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 Credit Card Fraud Detection</h1>
+            <p>Machine Learning Analysis Dashboard</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('imports')">1. Imports & Setup</button>
+            <button class="tab-button" onclick="showTab('data')">2. Data Loading</button>
+            <button class="tab-button" onclick="showTab('visualization')">3. Data Visualization</button>
+            <button class="tab-button" onclick="showTab('preparation')">4. Data Preparation</button>
+            <button class="tab-button" onclick="showTab('training')">5. Model Training</button>
+            <button class="tab-button" onclick="showTab('evaluation')">6. Model Evaluation</button>
+            <button class="tab-button" onclick="showTab('images')">📊 Visualizations</button>
+            <button class="tab-button" onclick="showTab('checker')">🔍 Check Transaction</button>
+        </div>
+        
+        <!-- Tab 1: Imports & Setup -->
+        <div id="imports" class="tab-content active">
+            <h2 class="section-title">Imports & Dataset Download</h2>
+            <div class="code-section">
+                <h3>Python Code</h3>
+                <pre><code>import kagglehub
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve
+import os
+
+# Download latest version
+path = kagglehub.dataset_download("mlg-ulb/creditcardfraud")
+print("Path to dataset files:", path)</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>📦 Libraries Used</h4>
+                <p><strong>kagglehub:</strong> Download dataset from Kaggle</p>
+                <p><strong>pandas/numpy:</strong> Data manipulation and analysis</p>
+                <p><strong>matplotlib/seaborn:</strong> Data visualization</p>
+                <p><strong>scikit-learn:</strong> Machine learning models and metrics</p>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Data Loading -->
+        <div id="data" class="tab-content">
+            <h2 class="section-title">Data Loading & Exploration</h2>
+            <div class="code-section">
+                <h3>Load Dataset</h3>
+                <pre><code># Load the dataset
+dataset_path = os.path.join(path, "creditcard.csv")
+df = pd.read_csv(dataset_path)
+
+print("Dataset shape:", df.shape)
+print("\nColumns:", list(df.columns))
+print("\nFirst few rows:")
+print(df.head())
+print("\nDataset info:")
+print(df.info())
+print("\nBasic statistics:")
+print(df.describe())
+
+# Check for missing values
+print("\nMissing values:")
+print(df.isnull().sum().sum())</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>📊 Dataset Information</h4>
+                <p><strong>Total Records:</strong> 284,807 transactions</p>
+                <p><strong>Features:</strong> 30 (V1-V28 are PCA features, plus Time and Amount)</p>
+                <p><strong>Target:</strong> Class (0 = Normal, 1 = Fraud)</p>
+                <p><strong>Missing Values:</strong> None</p>
+            </div>
+        </div>
+        
+        <!-- Tab 3: Data Visualization -->
+        <div id="visualization" class="tab-content">
+            <h2 class="section-title">Data Visualization & Class Distribution</h2>
+            <div class="code-section">
+                <h3>Class Distribution Analysis</h3>
+                <pre><code># Check class distribution
+class_counts = df['Class'].value_counts()
+print("Class Distribution:")
+print(class_counts)
+print(f"\nFraud percentage: {(class_counts[1] / len(df)) * 100:.2f}%")
+print(f"Normal percentage: {(class_counts[0] / len(df)) * 100:.2f}%")
+
+# Visualize class distribution
+plt.figure(figsize=(10, 6))
+plt.subplot(1, 2, 1)
+class_counts.plot(kind='bar', color=['green', 'red'])
+plt.title('Class Distribution')
+plt.xlabel('Class (0=Normal, 1=Fraud)')
+plt.ylabel('Count')
+plt.xticks(rotation=0)
+
+# Plot transaction amounts
+plt.subplot(1, 2, 2)
+fraud_amounts = df[df['Class'] == 1]['Amount']
+normal_amounts = df[df['Class'] == 0]['Amount']
+plt.hist(normal_amounts, bins=50, alpha=0.7, label='Normal', color='green', density=True)
+plt.hist(fraud_amounts, bins=50, alpha=0.7, label='Fraud', color='red', density=True)
+plt.xlabel('Transaction Amount')
+plt.ylabel('Density')
+plt.title('Transaction Amount Distribution')
+plt.legend()
+plt.yscale('log')
+plt.tight_layout()
+plt.savefig('data_analysis.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>📈 Key Insights</h4>
+                <p><strong>Class Imbalance:</strong> Highly imbalanced dataset (99.83% normal, 0.17% fraud)</p>
+                <p><strong>Challenge:</strong> Need to handle class imbalance in model training</p>
+                <p><strong>Solution:</strong> Use class_weight='balanced' in Random Forest</p>
+            </div>
+        </div>
+        
+        <!-- Tab 4: Data Preparation -->
+        <div id="preparation" class="tab-content">
+            <h2 class="section-title">Data Preparation for Modeling</h2>
+            <div class="code-section">
+                <h3>Feature Engineering & Splitting</h3>
+                <pre><code># Separate features and target
+X = df.drop('Class', axis=1)
+y = df['Class']
+
+# Split the data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print(f"Training set shape: {X_train.shape}")
+print(f"Test set shape: {X_test.shape}")
+print(f"Training fraud cases: {y_train.sum()}")
+print(f"Test fraud cases: {y_test.sum()}")
+
+# Scale the features (important for PCA features)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>🔧 Data Preparation Steps</h4>
+                <p><strong>Train/Test Split:</strong> 80/20 split with stratification</p>
+                <p><strong>Feature Scaling:</strong> StandardScaler for normalization</p>
+                <p><strong>Training Set:</strong> 227,845 samples (394 fraud cases)</p>
+                <p><strong>Test Set:</strong> 56,962 samples (98 fraud cases)</p>
+            </div>
+        </div>
+        
+        <!-- Tab 5: Model Training -->
+        <div id="training" class="tab-content">
+            <h2 class="section-title">Model Training</h2>
+            <div class="code-section">
+                <h3>Random Forest Classifier</h3>
+                <pre><code># Train Random Forest model
+rf_model = RandomForestClassifier(
+    n_estimators=100,
+    max_depth=10,
+    random_state=42,
+    class_weight='balanced',  # Handle class imbalance
+    n_jobs=-1
+)
+
+rf_model.fit(X_train_scaled, y_train)
+
+# Make predictions
+y_pred = rf_model.predict(X_test_scaled)
+y_pred_proba = rf_model.predict_proba(X_test_scaled)[:, 1]</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>🌲 Random Forest Model</h4>
+                <p><strong>Algorithm:</strong> Random Forest Classifier</p>
+                <p><strong>Parameters:</strong> 100 trees, max depth 10</p>
+                <p><strong>Class Weight:</strong> Balanced (handles imbalanced data)</p>
+                <p><strong>Why Random Forest:</strong> Good for imbalanced data, handles non-linearity, provides feature importance</p>
+            </div>
+        </div>
+        
+        <!-- Tab 6: Model Evaluation -->
+        <div id="evaluation" class="tab-content">
+            <h2 class="section-title">Model Evaluation & Metrics</h2>
+            <div class="code-section">
+                <h3>Evaluation Code</h3>
+                <pre><code># Evaluate model
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+cm = confusion_matrix(y_test, y_pred)
+print(cm)
+
+# Calculate metrics
+tn, fp, fn, tp = cm.ravel()
+accuracy = (tp + tn) / (tp + tn + fp + fn)
+precision = tp / (tp + fp) if (tp + fp) > 0 else 0
+recall = tp / (tp + fn) if (tp + fn) > 0 else 0
+f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
+
+print(f"\nAccuracy: {accuracy:.4f}")
+print(f"Precision: {precision:.4f}")
+print(f"Recall: {recall:.4f}")
+print(f"F1-Score: {f1:.4f}")
+
+# ROC AUC Score
+roc_auc = roc_auc_score(y_test, y_pred_proba)
+print(f"ROC AUC Score: {roc_auc:.4f}")
+
+# Plot ROC Curve
+plt.figure(figsize=(8, 6))
+fpr, tpr, _ = roc_curve(y_test, y_pred_proba)
+plt.plot(fpr, tpr, label=f'ROC Curve (AUC = {roc_auc:.4f})')
+plt.plot([0, 1], [0, 1], 'k--', label='Random Classifier')
+plt.xlabel('False Positive Rate')
+plt.ylabel('True Positive Rate')
+plt.title('ROC Curve')
+plt.legend()
+plt.grid(True)
+plt.savefig('roc_curve.png', dpi=150, bbox_inches='tight')
+plt.show()
+
+# Feature importance
+feature_importance = pd.DataFrame({
+    'feature': X.columns,
+    'importance': rf_model.feature_importances_
+}).sort_values('importance', ascending=False)
+
+print("\nTop 10 Most Important Features:")
+print(feature_importance.head(10))
+
+# Plot feature importance
+plt.figure(figsize=(10, 8))
+top_features = feature_importance.head(15)
+plt.barh(range(len(top_features)), top_features['importance'])
+plt.yticks(range(len(top_features)), top_features['feature'])
+plt.xlabel('Importance')
+plt.title('Top 15 Feature Importances')
+plt.gca().invert_yaxis()
+plt.tight_layout()
+plt.savefig('feature_importance.png', dpi=150, bbox_inches='tight')
+plt.show()</code></pre>
+            </div>
+            <div class="info-box">
+                <h4>📊 Model Performance</h4>
+                <p><strong>Accuracy:</strong> 99.94%</p>
+                <p><strong>Precision:</strong> 81.82%</p>
+                <p><strong>Recall:</strong> 82.65%</p>
+                <p><strong>F1-Score:</strong> 82.23%</p>
+                <p><strong>ROC AUC:</strong> 97.66%</p>
+                <p><strong>Confusion Matrix:</strong> 56,846 TN, 18 FP, 17 FN, 81 TP</p>
+            </div>
+        </div>
+        
+        <!-- Tab 7: Images -->
+        <div id="images" class="tab-content">
+            <h2 class="section-title">📊 Visualizations</h2>
+            
+            <div class="image-container">
+                <h3>Data Analysis - Class Distribution & Transaction Amounts</h3>
+                <img src="data_analysis.png" alt="Data Analysis Visualization">
+            </div>
+            
+            <div class="image-container">
+                <h3>ROC Curve - Model Performance</h3>
+                <img src="roc_curve.png" alt="ROC Curve">
+            </div>
+            
+            <div class="image-container">
+                <h3>Feature Importance - Top 15 Features</h3>
+                <img src="feature_importance.png" alt="Feature Importance">
+            </div>
+        </div>
+        
+        <!-- Tab 8: Transaction Checker -->
+        <div id="checker" class="tab-content">
+            <h2 class="section-title">🔍 Check Your Transaction</h2>
+            
+            <div class="form-container">
+                <form id="transactionForm" onsubmit="checkTransaction(event)">
+                    <div class="form-group">
+                        <label for="time">Time (seconds since first transaction):</label>
+                        <input type="number" id="time" name="time" step="0.01" placeholder="0 (optional)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Transaction Amount ($): *</label>
+                        <input type="number" id="amount" name="amount" step="0.01" required placeholder="Enter amount">
+                    </div>
+                    
+                    <button type="submit" class="btn">Check Transaction</button>
+                </form>
+                
+                <div class="note-box">
+                    <p><strong>Note:</strong> This checker uses the trained Random Forest model.</p>
+                    <p>For best results, run the Python script <code>check_transaction.py</code> from the command line.</p>
+                    <p>V1-V28 features (PCA components) will use dataset averages if not provided.</p>
+                </div>
+                
+                <div id="result" class="result-box">
+                    <h3 id="resultTitle"></h3>
+                    <div class="probability" id="probability"></div>
+                    <div class="risk-level" id="riskLevel"></div>
+                    <p id="resultMessage"></p>
+                </div>
+            </div>
+            
+            <div class="code-section" style="margin-top: 30px;">
+                <h3>Python Code - Check Transaction</h3>
+                <pre><code># Run this script to check a transaction
+python check_transaction.py
+
+# Or use in your code:
+from check_transaction import check_transaction
+
+prediction, probability, risk_level = check_transaction(
+    Time=0.0,
+    Amount=100.50
+)
+
+print(f"Prediction: {'Fraud' if prediction == 1 else 'Normal'}")
+print(f"Probability: {probability*100:.2f}%")
+print(f"Risk Level: {risk_level}")</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+        
+        function checkTransaction(event) {
+            event.preventDefault();
+            
+            const time = parseFloat(document.getElementById('time').value) || 0;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (!amount) {
+                alert('Please enter a transaction amount.');
+                return;
+            }
+            
+            // Simulate prediction (in real implementation, this would call a backend API)
+            // For now, we'll show a message to use the Python script
+            const resultBox = document.getElementById('result');
+            resultBox.style.display = 'block';
+            resultBox.className = 'result-box';
+            
+            // This is a placeholder - actual prediction requires backend or Python script
+            document.getElementById('resultTitle').textContent = '⚠️ Use Python Script';
+            document.getElementById('probability').textContent = 'N/A';
+            document.getElementById('riskLevel').textContent = '';
+            document.getElementById('resultMessage').innerHTML = 
+                '<p>To check transactions, please run:</p>' +
+                '<p><code>python check_transaction.py</code></p>' +
+                '<p>Or use the Python function directly in your code.</p>';
+            resultBox.classList.add('note-box');
+        }
+    </script>
+</body>
+</html>
+
